@@ -36,36 +36,68 @@ function ProductCart() {
         })    
 
     },[])
-const increaseQty = (id) => {
-    const data = products.map((item) => {
-        if (item.id === id) {
-            return {
-                ...item,
-                qty: (item.qty || 1) + 1
-            };
-        }
-        return item;
-    });
+    const increaseQty = (id) => {
+        const data = products.map((item) => {
+            if (item.id === id) {
+                return {
+                    ...item,
+                    qty: (item.qty || 1) + 1
+                };
+            }
+            return item;
+        });
 
-    setProducts(data);
-};
-const decreaseQty = (id) => {
-    const data = products.map((item) => {
-        if (item.id === id) {
-            return {
-                ...item,
-                qty: item.qty > 1 ? item.qty - 1 : 1
-            };
-        }
-        return item;
-    });
+        setProducts(data);
+    };
+    const decreaseQty = (id) => {
+        const data = products.map((item) => {
+            if (item.id === id) {
+                return {
+                    ...item,
+                    qty: item.qty > 1 ? item.qty - 1 : 1
+                };
+            }
+            return item;
+        });
 
-    setProducts(data);
-};
-const total = products.reduce(
-    (sum, item) => sum + Number(item.price) * Number(item.qty || 1),
-    0
-);  
+        setProducts(data);
+    };
+    const total = products.reduce(
+        (sum, item) => sum + Number(item.price) * Number(item.qty || 1),0
+    );
+
+    const handleDelete =(id) => {
+        const check = window.confirm("Bạn có muốn xóa sản phẩm này không?")
+        
+        if(!check) return;
+
+        const token = localStorage.getItem("token");
+        
+        const config = {
+            headers: {
+                Authorization: "Bearer " + token,
+                Accept: "application/json",                
+            }
+        }
+
+        axios.get("http://localhost/laravel8/public/api/user/product/delete/" + id, config)
+        .then ((res) =>{
+            console.log(res.data)
+
+            // cập nhật lại state
+            setProducts((state) =>
+                state.filter((item) => item.id !== id)
+            )
+            alert("Xóa thành công")
+        })
+
+        .catch((err) =>{
+            console.log(err);
+            alert("Xóa thất bại")
+
+        })    
+
+    }
 
     return (
       <div>
@@ -133,7 +165,7 @@ const total = products.reduce(
                                 <p className="cart_total_price">${Number(item.price)* Number(item.qty||1)}</p>
                               </td>
                               <td className="cart_delete">
-                                  <a className="cart_quantity_delete" href="#"><i className="fa fa-times"></i>
+                                  <a className="cart_quantity_delete" href="#" onClick={(e) => {e.preventDefault(); handleDelete(item.id)}}><i className="fa fa-times"></i>
                                   </a>
                               </td>
                             </tr>

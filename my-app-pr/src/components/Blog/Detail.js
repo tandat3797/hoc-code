@@ -118,7 +118,7 @@ function Detail (props) {
                             <div>
                                 <li className="media" key={index}>
                                     <a className="pull-left" href="#">
-                                    <img src={"http://localhost/laravel8/public/upload/user/avatar/" + item['image']} alt=""/>
+                                    <img src={"http://localhost/laravel8/public/upload/user/avatar/" + item['image']} alt="" width="80"/>
                                     </a>
                                     <div className="media-body">
                                         <ul className="sinlge-post-meta">

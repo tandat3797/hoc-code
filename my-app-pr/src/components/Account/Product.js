@@ -64,7 +64,7 @@ function Product() {
         
     }
     return (
-        <div>
+      <div>
         {/* Hello world */}
 
         <div className="col-sm-9 padding-right">
@@ -426,7 +426,7 @@ function Product() {
             </div>
           </div>{/*/recommended_items*/}
         </div>
-        </div>
+      </div>
     )
 }
 
