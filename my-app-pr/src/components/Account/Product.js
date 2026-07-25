@@ -1,68 +1,51 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 
 function Product() {
     
-    const [getItem, setItem] = useState ({});
+    const [getItem, setItem] = useState ([]);
+    const navigate = useNavigate();
 
-    useEffect (()=> {
-        axios.get('http://localhost/laravel8/public/api/product')
-        .then ((res) => {
-            console.log(res.data)
-            setItem(res.data)
+    useEffect(() => {
+
+        axios.get("http://localhost/laravel8/public/api/product")
+        .then((res)=>{
+
+            console.log("PRODUCT API:", res.data.data);
+
+            setItem(res.data.data);
+
         })
-        .catch (function(err){
-            console.log(err)
+        .catch((err)=>{
+            console.log(err);
         })
-    }, [])
+
+
+    },[]);
+
+    const addToCart = (id)=>{
+  
+        let cart = JSON.parse(localStorage.getItem("cart")) || {};
+        if(cart[id]){
+
+            cart[id] += 1;
+
+        }else{
+
+            cart[id] = 1;
+
+        }
     
-    function fetchData () {
-        if (!getItem.data) return null;
+        localStorage.setItem("cart",JSON.stringify(cart));
 
-        return getItem.data.map((value, key) => {
+        console.log("CART:",cart);
 
-            let firstImage = "";
+        navigate("/product/cart");
 
-            if (value.image) {
-                try {
-                    const images = JSON.parse(value.image);
-                    firstImage = images[0];
-                } catch (err) {
-                    firstImage = value.image;
-                }
-            }
-              return (
-                <div className="col-sm-4">
-                  <div className="product-image-wrapper">
-                    <div className="single-products"key={key}>
-                      <div className="productinfo text-center">
-                        <img src={"http://localhost/laravel8/public/upload/product/" + value.id_user + "/" + firstImage} alt={value.name} />
-                        <h2>${value.price}</h2>
-                        <p>{value.description}</p>
-                        <a href="#" className="btn btn-default add-to-cart"><i className="fa fa-shopping-cart" />Add to cart</a>
-                      </div>
-                      <div className="product-overlay">
-                        <div className="overlay-content">
-                          <h2>${value.price}</h2>
-                          <p>{value.description}</p>
-                          <a href="/product/cart" className="btn btn-default add-to-cart"><i className="fa fa-shopping-cart" />Add to cart</a>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="choose">
-                      <ul className="nav nav-pills nav-justified">
-                        <li><a href="#"><i className="fa fa-plus-square" />Add to wishlist</a></li>
-                        <li><Link to={"/product/detail/" + value.id}><i className="fa fa-plus-square" />Add to compare</Link></li>
-                      </ul>
-                    </div>
-                  </div>
-                </div>
-              )
-        })
-        
-    }
+    };
+
     return (
       <div>
         {/* Hello world */}
@@ -70,7 +53,69 @@ function Product() {
         <div className="col-sm-9 padding-right">
           <div className="features_items">{/*features_items*/}
             <h2 className="title text-center">Features Items</h2>
-            {fetchData()}   
+                {
+                    getItem.map((item)=>{
+
+                        let firstImage="";
+
+                        try{
+
+                            const images = JSON.parse(item.image);
+
+                            firstImage = images[0];
+
+                        }
+                        catch(error){
+
+                            firstImage=item.image;
+
+                        }
+
+                        return (
+
+                        <div className="col-sm-4"key={item.id}>
+
+                            <div className="product-image-wrapper">
+
+                                <div className="single-products">
+
+                                    <div className="productinfo text-center">
+
+                                        <img src={"http://localhost/laravel8/public/upload/product/"+item.id_user+"/"+firstImage}alt={item.name}/>
+                                        <h2>${item.price}</h2>
+                                        <p>{item.name}</p>
+                                        <button className="btn btn-default add-to-cart"onClick={()=>addToCart(item.id)}><i className="fa fa-shopping-cart"/>Add to cart</button>
+
+                                    </div>
+
+                                    <div className="product-overlay">
+                                      <div className="overlay-content">
+                                      
+                                        <h2>${item.price}</h2>
+                                        <p>{item.name}</p>
+                                        <button className="btn btn-default add-to-cart" onClick={()=>addToCart(item.id)}><i className="fa fa-shopping-cart"/>Add to cart</button>
+
+                                      </div>
+                                    </div>
+
+
+                                </div>
+
+                                <div className="choose">
+                                  <ul className="nav nav-pills nav-justified">
+                                    <li><a href="#"><i className="fa fa-plus-square" />Add to wishlist</a></li>
+                                    <li><Link to={"/product/detail/" + item.id}><i className="fa fa-plus-square" />Add to compare</Link></li>
+                                  </ul>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        )
+
+                    })
+                }
             
           </div>{/*features_items*/}
           <div className="category-tab">{/*category-tab*/}

@@ -8,7 +8,7 @@ function ProductDetail(props) {
     
     const {id} = useParams();
 
-    const [getData, setData] = useState ({});
+    const [getData, setData] = useState ([]);
 
     const responsive = {
         desktop: {

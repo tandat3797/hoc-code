@@ -6,98 +6,261 @@ import axios from "axios";
 
 function ProductCart() {
 
-    const [products, setProducts] = useState([]);
+    const [products,setProducts] = useState([]);
 
-        useEffect(() => {
 
-        const token = localStorage.getItem("token");
-        
-        const config = {
-            headers: {
-                Authorization: "Bearer " + token,
-                Accept: "application/json",
-            }
+
+    // Lấy sản phẩm trong cart
+    useEffect(()=>{
+
+
+        const cart =
+        JSON.parse(localStorage.getItem("cart")) || {};
+
+
+
+        console.log("LOCAL CART:",cart);
+
+
+
+        if(Object.keys(cart).length === 0){
+
+            setProducts([]);
+
+            return;
+
         }
-        axios.get("http://localhost/laravel8/public/api/user/my-product",
-                 config)
-        .then((res) => {
-            
-            console.log(res.data);
-            // Đảm bảo products luôn là mảng
-            if(Array.isArray(res.data.data)){
-                setProducts(res.data.data);
-            } else {
-                setProducts(Object.values(res.data.data || {}))
+
+
+
+        const token =
+        localStorage.getItem("token");
+
+
+
+        axios.post(
+
+            "http://localhost/laravel8/public/api/product/cart",
+
+            cart,
+
+            {
+
+                headers:{
+                    Authorization:"Bearer " + token,
+                    Accept:"application/json"
+                }
+
             }
+
+        )
+
+        .then(res=>{
+
+
+            console.log("CART API:",res.data);
+
+
+
+            const data =
+            res.data.data.map(item=>({
+
+                ...item,
+
+                qty:Number(cart[item.id]) || 1
+
+            }));
+
+
+            setProducts(data);
+
+
 
         })
-        .catch((err) =>{
+
+
+        .catch(err=>{
+
             console.log(err);
-        })    
 
-    },[])
-    const increaseQty = (id) => {
-        const data = products.map((item) => {
-            if (item.id === id) {
-                return {
-                    ...item,
-                    qty: (item.qty || 1) + 1
-                };
-            }
-            return item;
         });
 
-        setProducts(data);
-    };
-    const decreaseQty = (id) => {
-        const data = products.map((item) => {
-            if (item.id === id) {
-                return {
-                    ...item,
-                    qty: item.qty > 1 ? item.qty - 1 : 1
-                };
-            }
-            return item;
-        });
 
-        setProducts(data);
+
+    },[]);
+
+
+
+
+
+
+    // tăng số lượng
+    const increaseQty=(id)=>{
+
+
+        let cart =
+        JSON.parse(localStorage.getItem("cart")) || {};
+
+
+
+        cart[id] =
+        Number(cart[id] || 0) + 1;
+
+
+
+        localStorage.setItem(
+
+            "cart",
+
+            JSON.stringify(cart)
+
+        );
+
+
+
+        setProducts(prev=>
+
+            prev.map(item=>
+
+                item.id===id
+
+                ?
+
+                {
+                    ...item,
+                    qty:item.qty+1
+                }
+
+                :
+
+                item
+
+            )
+
+        );
+
+
     };
+
+
+
+
+
+
+    // giảm số lượng
+    const decreaseQty=(id)=>{
+
+
+        let cart =
+        JSON.parse(localStorage.getItem("cart")) || {};
+
+
+
+        if(cart[id] > 1){
+
+
+            cart[id]--;
+
+
+
+            localStorage.setItem(
+
+                "cart",
+
+                JSON.stringify(cart)
+
+            );
+
+
+
+            setProducts(prev=>
+
+                prev.map(item=>
+
+                    item.id===id
+
+                    ?
+
+                    {
+                        ...item,
+                        qty:item.qty-1
+                    }
+
+                    :
+
+                    item
+
+                )
+
+            );
+
+
+        }
+
+
+
+    };
+
+
+
+
+
+
+
+    // xóa sản phẩm
+    const handleDelete=(id)=>{
+
+
+        let cart =
+        JSON.parse(localStorage.getItem("cart")) || {};
+
+
+
+        delete cart[id];
+
+
+
+        localStorage.setItem(
+
+            "cart",
+
+            JSON.stringify(cart)
+
+        );
+
+
+
+        setProducts(prev=>
+
+            prev.filter(item=>item.id!==id)
+
+        );
+
+
+    };
+
+
+
+
+
+
+
+    // tổng tiền
     const total = products.reduce(
-        (sum, item) => sum + Number(item.price) * Number(item.qty || 1),0
+
+        (sum,item)=>
+
+        sum + Number(item.price)*Number(item.qty),
+
+        0
+
     );
 
-    const handleDelete =(id) => {
-        const check = window.confirm("Bạn có muốn xóa sản phẩm này không?")
-        
-        if(!check) return;
 
-        const token = localStorage.getItem("token");
-        
-        const config = {
-            headers: {
-                Authorization: "Bearer " + token,
-                Accept: "application/json",                
-            }
-        }
 
-        axios.get("http://localhost/laravel8/public/api/user/product/delete/" + id, config)
-        .then ((res) =>{
-            console.log(res.data)
 
-            // cập nhật lại state
-            setProducts((state) =>
-                state.filter((item) => item.id !== id)
-            )
-            alert("Xóa thành công")
-        })
 
-        .catch((err) =>{
-            console.log(err);
-            alert("Xóa thất bại")
 
-        })    
-
-    }
 
     return (
       <div>
@@ -258,17 +421,3 @@ function ProductCart() {
 export default ProductCart;
 
 
-
-
-// lan dau lay ve: 
-// git clone link 
-
-// add 1 file mơi vao 
-// git add -A 
-
-// ghi chu:
-// git commit -a -m "...."
-
-
-// dua file len git :
-// git push origin main
